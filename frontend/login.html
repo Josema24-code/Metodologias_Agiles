@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión - Calendario de tareas</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body class="pagina-acceso">
+    <main class="caja-acceso">
+        <h1>Calendario de tareas</h1>
+        <form id="formLogin">
+            <h2>Iniciar sesión</h2>
+            <label>Correo
+                <input type="email" id="loginCorreo" maxlength="120" autocomplete="username" required>
+            </label>
+            <label>Contraseña
+                <input type="password" id="loginContrasena" maxlength="128" autocomplete="current-password" required>
+            </label>
+            <button type="submit">Entrar</button>
+            <p>¿No tienes cuenta? <button type="button" id="verRegistro" class="boton-texto">Crear cuenta</button></p>
+        </form>
+        <form id="formRegistro" hidden>
+            <h2>Crear cuenta</h2>
+            <label>Nombre
+                <input type="text" id="registroNombre" minlength="2" maxlength="80" autocomplete="name" required>
+            </label>
+            <label>Correo
+                <input type="email" id="registroCorreo" maxlength="120" autocomplete="username" required>
+            </label>
+            <label>Contraseña (mínimo 8 caracteres)
+                <input type="password" id="registroContrasena" minlength="8" maxlength="128" autocomplete="new-password" required>
+            </label>
+            <button type="submit">Crear cuenta</button>
+            <p>¿Ya tienes cuenta? <button type="button" id="verLogin" class="boton-texto">Iniciar sesión</button></p>
+        </form>
+        <p id="mensaje" class="mensaje" role="alert"></p>
+    </main>
+    <script src="/js/api.js"></script>
+    <script src="/js/login.js"></script>
+</body>
+</html>
