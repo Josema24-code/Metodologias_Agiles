@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calendario de tareas</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body>
+    <header class="barra">
+        <h1>Calendario de tareas</h1>
+        <div class="usuario">
+            <span id="nombreUsuario"></span>
+            <button type="button" id="botonSalir" class="boton-texto">Cerrar sesión</button>
+        </div>
+    </header>
+    <main class="contenedor">
+        <div class="navegacion-mes">
+            <button type="button" id="mesAnterior" class="boton-secundario">Anterior</button>
+            <h2 id="tituloMes"></h2>
+            <button type="button" id="mesSiguiente" class="boton-secundario">Siguiente</button>
+        </div>
+        <div class="dias-semana">
+            <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+        </div>
+        <div id="cuadricula" class="cuadricula"></div>
+        <p id="mensaje" class="mensaje" role="alert"></p>
+    </main>
+    <dialog id="dialogoDia">
+        <h2 id="tituloDia"></h2>
+        <ul id="listaTareasDia" class="lista-tareas"></ul>
+        <form id="formTarea">
+            <label>Título
+                <input type="text" id="tareaTitulo" maxlength="100" required>
+            </label>
+            <label>Descripción
+                <textarea id="tareaDescripcion" maxlength="500" rows="3"></textarea>
+            </label>
+            <p id="mensajeDialogo" class="mensaje" role="alert"></p>
+            <div class="acciones">
+                <button type="button" id="cerrarDialogo" class="boton-secundario">Cerrar</button>
+                <button type="submit">Guardar tarea</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="js/api.js"></script>
+    <script src="js/calendario.js"></script>
+</body>
+
+</html>

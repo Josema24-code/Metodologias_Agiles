@@ -1,0 +1,268 @@
+:root {
+  --fondo: #f5f6f8;
+  --papel: #ffffff;
+  --texto: #1c2733;
+  --texto-suave: #5b6876;
+  --borde: #d6dce4;
+  --acento: #2a5db0;
+  --acento-fuerte: #1f4a91;
+  --hoy: #fff1c2;
+  --error: #b3261e;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 600;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+button {
+  background: var(--acento);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--acento-fuerte);
+}
+.boton-secundario {
+  background: var(--papel);
+  color: var(--acento);
+  border: 1px solid var(--borde);
+}
+.boton-secundario:hover {
+  background: var(--fondo);
+}
+.boton-texto {
+  background: none;
+  color: var(--acento);
+  padding: 0;
+  text-decoration: underline;
+}
+.boton-texto:hover {
+  background: none;
+  color: var(--acento-fuerte);
+}
+label {
+  display: block;
+  margin-bottom: 0.9rem;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+input,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  color: var(--texto);
+  background: var(--papel);
+}
+textarea {
+  resize: vertical;
+}
+.mensaje {
+  min-height: 1.5rem;
+  margin: 0.5rem 0 0;
+  color: var(--error);
+  font-size: 0.95rem;
+}
+.pagina-acceso {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+}
+.caja-acceso {
+  width: 100%;
+  max-width: 380px;
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 2rem;
+}
+.caja-acceso h1 {
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.caja-acceso h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+.caja-acceso form > button[type="submit"] {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+.caja-acceso p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+.barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--papel);
+  border-bottom: 1px solid var(--borde);
+}
+.barra h1 {
+  font-size: 1.25rem;
+}
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--texto-suave);
+}
+.contenedor {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+.navegacion-mes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.navegacion-mes h2 {
+  font-size: 1.4rem;
+}
+.dias-semana,
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.dias-semana span {
+  padding: 0.25rem;
+  text-align: center;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+.dia {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 96px;
+  padding: 0.4rem;
+  background: var(--papel);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  text-align: left;
+  overflow: hidden;
+}
+.dia:hover {
+  background: #eef3fb;
+}
+.dia.hoy {
+  background: var(--hoy);
+}
+.dia-vacio {
+  min-height: 96px;
+}
+.numero-dia {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.etiqueta-tarea {
+  display: block;
+  padding: 1px 6px;
+  background: var(--acento);
+  color: #fff;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mas-tareas {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+dialog {
+  width: min(92vw, 440px);
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  color: var(--texto);
+}
+dialog::backdrop {
+  background: rgba(28, 39, 51, 0.45);
+}
+dialog h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+.lista-tareas {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.lista-tareas li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+.lista-tareas p {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.lista-tareas .sin-tareas {
+  color: var(--texto-suave);
+  border-bottom: 0;
+}
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+@media (max-width: 640px) {
+  .barra {
+    padding: 0.75rem 1rem;
+  }
+  .dia,
+  .dia-vacio {
+    min-height: 64px;
+  }
+  .etiqueta-tarea {
+    font-size: 0.65rem;
+    padding: 0 3px;
+  }
+  .numero-dia {
+    font-size: 0.85rem;
+  }
+}
