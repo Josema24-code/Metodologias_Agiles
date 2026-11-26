@@ -8,6 +8,8 @@
   --acento-fuerte: #1f4a91;
   --hoy: #fff1c2;
   --error: #b3261e;
+  --prioridad-alta: #b3261e;
+  --prioridad-baja: #3f7a4f;
 }
 * {
   box-sizing: border-box;
@@ -49,6 +51,18 @@ button {
 button:hover {
   background: var(--acento-fuerte);
 }
+.boton-peligro {
+  background: var(--papel);
+  color: var(--error);
+  border: 1px solid var(--borde);
+}
+.boton-peligro:hover {
+  background: #fdeceb;
+}
+.boton-chico {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
 .boton-secundario {
   background: var(--papel);
   color: var(--acento);
@@ -86,6 +100,22 @@ textarea {
 }
 textarea {
   resize: vertical;
+}
+select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  color: var(--texto);
+  background: var(--papel);
+  font: inherit;
+}
+input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+  margin: 0.3rem 0 0;
 }
 .mensaje {
   min-height: 1.5rem;
@@ -206,12 +236,23 @@ textarea {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.etiqueta-tarea.prioridad-alta {
+  background: var(--prioridad-alta);
+}
+.etiqueta-tarea.prioridad-baja {
+  background: var(--prioridad-baja);
+}
+.etiqueta-tarea.completada {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
 .mas-tareas {
   font-size: 0.75rem;
   color: var(--texto-suave);
 }
 dialog {
-  width: min(92vw, 440px);
+  width: min(92vw, 520px);
+  max-height: 90vh;
   padding: 1.5rem;
   border: 1px solid var(--borde);
   border-radius: 10px;
@@ -224,6 +265,10 @@ dialog h2 {
   font-size: 1.15rem;
   margin-bottom: 0.75rem;
 }
+dialog h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
 .lista-tareas {
   margin: 0 0 1.25rem;
   padding: 0;
@@ -234,6 +279,29 @@ dialog h2 {
 .lista-tareas li {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--borde);
+}
+.tarea-lista {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.contenido-tarea {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.detalle-tarea {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+.tarea-lista.completada strong {
+  text-decoration: line-through;
+  color: var(--texto-suave);
+}
+.botones-tarea {
+  display: flex;
+  gap: 0.35rem;
 }
 .lista-tareas p {
   margin: 0;
@@ -248,7 +316,24 @@ dialog h2 {
 .acciones {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+.fila-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.fila-materia {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.fila-materia input {
+  margin-top: 0;
+}
+.fila-materia button {
+  white-space: nowrap;
 }
 @media (max-width: 640px) {
   .barra {

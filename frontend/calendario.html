@@ -32,20 +32,45 @@
         <h2 id="tituloDia"></h2>
         <ul id="listaTareasDia" class="lista-tareas"></ul>
         <form id="formTarea">
+            <h3 id="tituloFormulario">Nueva tarea</h3>
             <label>Título
                 <input type="text" id="tareaTitulo" maxlength="100" required>
             </label>
             <label>Descripción
                 <textarea id="tareaDescripcion" maxlength="500" rows="3"></textarea>
             </label>
+            <div class="fila-campos">
+                <label>Fecha
+                    <input type="date" id="tareaFecha" required>
+                </label>
+                <label>Prioridad
+                    <select id="tareaPrioridad">
+                        <option value="alta">Alta</option>
+                        <option value="media" selected>Media</option>
+                        <option value="baja">Baja</option>
+                    </select>
+                </label>
+            </div>
+            <label>Materia
+                <select id="tareaMateria">
+                    <option value="">Sin materia</option>
+                </select>
+            </label>
+            <div class="fila-materia">
+                <input type="text" id="nuevaMateria" maxlength="80" placeholder="Nueva materia"
+                    aria-label="Nombre de la nueva materia">
+                <button type="button" id="botonNuevaMateria" class="boton-secundario">Agregar materia</button>
+            </div>
             <p id="mensajeDialogo" class="mensaje" role="alert"></p>
             <div class="acciones">
                 <button type="button" id="cerrarDialogo" class="boton-secundario">Cerrar</button>
-                <button type="submit">Guardar tarea</button>
+                <button type="button" id="cancelarEdicion" class="boton-secundario" hidden>Cancelar edición</button>
+                <button type="submit" id="botonGuardar">Guardar tarea</button>
             </div>
         </form>
     </dialog>
     <script src="js/api.js"></script>
+    <script src="js/tareas.js"></script>
     <script src="js/calendario.js"></script>
 </body>
 

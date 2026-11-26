@@ -3,28 +3,79 @@ from datetime import date
 from flask import Blueprint, jsonify, request, session
 from db import ejecutar
 from routes.auth import login_requerido
+from utilidades import leer_json
 
 tareas = Blueprint("tareas", __name__)
 PATRON_MES = re.compile(r"^20\d{2}-(0[1-9]|1[0-2])$")
 PATRON_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-CAMPOS = (
-    "id, titulo, descripcion, to_char(fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento, "
-    "prioridad, completada"
+PRIORIDADES = ("alta", "media", "baja")
+ID_MAXIMO = 2147483647
+RUTA_TAREA = "/api/tareas/<int(min=1, max=2147483647):id_tarea>"
+SELECCION = (
+    "SELECT t.id, t.titulo, t.descripcion, to_char(t.fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento, "
+    "t.prioridad, t.completada, t.id_materia, m.nombre AS materia "
+    "FROM tareas t LEFT JOIN materias m ON m.id = t.id_materia "
 )
+
+
+def obtener_tarea(id_tarea):
+    # Busca una tarea por id, solo si es del usuario de la sesión
+    return ejecutar(
+        SELECCION + "WHERE t.id = %s AND t.id_usuario = %s",
+        (id_tarea, session["id_usuario"]),
+        "uno",
+    )
+
+
+def validar_tarea(datos):
+    titulo = str(datos.get("titulo", "")).strip()
+    descripcion = str(datos.get("descripcion", "")).strip()
+    prioridad = str(datos.get("prioridad", "media"))
+    texto_fecha = str(datos.get("fecha_vencimiento", ""))
+    id_materia = datos.get("id_materia")
+    if not 1 <= len(titulo) <= 100:
+        return None, "El título debe tener entre 1 y 100 caracteres"
+    if len(descripcion) > 500:
+        return None, "La descripción no puede pasar de 500 caracteres"
+    if prioridad not in PRIORIDADES:
+        return None, "La prioridad debe ser alta, media o baja"
+    try:
+        if not PATRON_FECHA.match(texto_fecha):
+            raise ValueError
+        fecha = date.fromisoformat(texto_fecha)
+    except ValueError:
+        return None, "La fecha debe tener el formato AAAA-MM-DD"
+    if id_materia is not None:
+        if isinstance(id_materia, bool) or not isinstance(id_materia, int) or not 0 < id_materia <= ID_MAXIMO:
+            return None, "La materia no es válida"
+        materia = ejecutar(
+            "SELECT id FROM materias WHERE id = %s AND id_usuario = %s",
+            (id_materia, session["id_usuario"]),
+            "uno",
+        )
+        if materia is None:
+            return None, "La materia no existe"
+    limpios = {
+        "titulo": titulo,
+        "descripcion": descripcion,
+        "fecha": fecha,
+        "prioridad": prioridad,
+        "id_materia": id_materia,
+    }
+    return limpios, None
 
 
 @tareas.route("/api/tareas", methods=["GET"])
 @login_requerido
 def listar_tareas():
-    # Devuelve las tareas del usuario en el mes pedido (formato AAAA-MM)
     mes = request.args.get("mes", "")
     if not PATRON_MES.match(mes):
         return jsonify(error="El mes debe tener el formato AAAA-MM"), 400
     inicio = date(int(mes[:4]), int(mes[5:7]), 1)
     lista = ejecutar(
-        "SELECT " + CAMPOS + " FROM tareas WHERE id_usuario = %s "
-        "AND fecha_vencimiento >= %s AND fecha_vencimiento < %s + INTERVAL '1 month' "
-        "ORDER BY fecha_vencimiento, id",
+        SELECCION + "WHERE t.id_usuario = %s "
+        "AND t.fecha_vencimiento >= %s AND t.fecha_vencimiento < %s + INTERVAL '1 month' "
+        "ORDER BY t.fecha_vencimiento, t.completada, t.id",
         (session["id_usuario"], inicio, inicio),
         "todos",
     )
@@ -34,25 +85,61 @@ def listar_tareas():
 @tareas.route("/api/tareas", methods=["POST"])
 @login_requerido
 def crear_tarea():
-    # Crea una tarea para el usuario de la sesión, validando todos los datos
-    datos = request.get_json(silent=True) or {}
-    titulo = str(datos.get("titulo", "")).strip()
-    descripcion = str(datos.get("descripcion", "")).strip()
-    if not 1 <= len(titulo) <= 100:
-        return jsonify(error="El título debe tener entre 1 y 100 caracteres"), 400
-    if len(descripcion) > 500:
-        return jsonify(error="La descripción no puede pasar de 500 caracteres"), 400
-    texto_fecha = str(datos.get("fecha_vencimiento", ""))
-    try:
-        if not PATRON_FECHA.match(texto_fecha):
-            raise ValueError
-        fecha = date.fromisoformat(texto_fecha)
-    except ValueError:
-        return jsonify(error="La fecha debe tener el formato AAAA-MM-DD"), 400
-    tarea = ejecutar(
-        "INSERT INTO tareas (titulo, descripcion, fecha_vencimiento, id_usuario) "
-        "VALUES (%s, %s, %s, %s) RETURNING " + CAMPOS,
-        (titulo, descripcion, fecha, session["id_usuario"]),
+    limpios, error = validar_tarea(leer_json())
+    if error:
+        return jsonify(error=error), 400
+    nueva = ejecutar(
+        "INSERT INTO tareas (titulo, descripcion, fecha_vencimiento, prioridad, id_materia, id_usuario) "
+        "VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
+        (limpios["titulo"], limpios["descripcion"], limpios["fecha"], limpios["prioridad"],
+         limpios["id_materia"], session["id_usuario"]),
         "uno",
     )
-    return jsonify(tarea), 201
+    return jsonify(obtener_tarea(nueva["id"])), 201
+
+
+@tareas.route(RUTA_TAREA, methods=["PUT"])
+@login_requerido
+def editar_tarea(id_tarea):
+    limpios, error = validar_tarea(leer_json())
+    if error:
+        return jsonify(error=error), 400
+    editada = ejecutar(
+        "UPDATE tareas SET titulo = %s, descripcion = %s, fecha_vencimiento = %s, prioridad = %s, "
+        "id_materia = %s WHERE id = %s AND id_usuario = %s RETURNING id",
+        (limpios["titulo"], limpios["descripcion"], limpios["fecha"], limpios["prioridad"],
+         limpios["id_materia"], id_tarea, session["id_usuario"]),
+        "uno",
+    )
+    if editada is None:
+        return jsonify(error="La tarea no existe"), 404
+    return jsonify(obtener_tarea(id_tarea))
+
+
+@tareas.route(RUTA_TAREA + "/completar", methods=["PATCH"])
+@login_requerido
+def completar_tarea(id_tarea):
+    completada = leer_json().get("completada")
+    if not isinstance(completada, bool):
+        return jsonify(error="El campo completada debe ser true o false"), 400
+    editada = ejecutar(
+        "UPDATE tareas SET completada = %s WHERE id = %s AND id_usuario = %s RETURNING id",
+        (completada, id_tarea, session["id_usuario"]),
+        "uno",
+    )
+    if editada is None:
+        return jsonify(error="La tarea no existe"), 404
+    return jsonify(obtener_tarea(id_tarea))
+
+
+@tareas.route(RUTA_TAREA, methods=["DELETE"])
+@login_requerido
+def eliminar_tarea(id_tarea):
+    eliminada = ejecutar(
+        "DELETE FROM tareas WHERE id = %s AND id_usuario = %s RETURNING id",
+        (id_tarea, session["id_usuario"]),
+        "uno",
+    )
+    if eliminada is None:
+        return jsonify(error="La tarea no existe"), 404
+    return jsonify(mensaje="Tarea eliminada")

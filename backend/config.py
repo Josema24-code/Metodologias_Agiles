@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-# Clave para firmar la sesión (se lee del archivo .env, nunca va en el código)
+# Clave para firmar la sesión
 SECRET_KEY = os.environ["SECRET_KEY"]
 # Datos de conexión a PostgreSQL
 CONFIG_BD = {

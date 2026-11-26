@@ -19,7 +19,7 @@ formLogin.addEventListener("submit", async (evento) => {
   // Inicia sesión y manda al calendario
   evento.preventDefault();
   try {
-    await peticion("api/login", "POST", {
+    await peticion("/api/login", "POST", {
       correo: document.getElementById("loginCorreo").value,
       contrasena: document.getElementById("loginContrasena").value,
     });
@@ -35,12 +35,12 @@ formRegistro.addEventListener("submit", async (evento) => {
   const correo = document.getElementById("registroCorreo").value;
   const contrasena = document.getElementById("registroContrasena").value;
   try {
-    await peticion("api/registro", "POST", {
+    await peticion("/api/registro", "POST", {
       nombre: document.getElementById("registroNombre").value,
       correo: correo,
       contrasena: contrasena,
     });
-    await peticion("api/login", "POST", {
+    await peticion("/api/login", "POST", {
       correo: correo,
       contrasena: contrasena,
     });
