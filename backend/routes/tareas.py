@@ -2,6 +2,7 @@ import re
 from datetime import date
 from flask import Blueprint, jsonify, request, session
 from db import ejecutar
+from routes.adjuntos import borrar_archivos
 from routes.auth import login_requerido
 from utilidades import leer_json
 
@@ -10,6 +11,7 @@ PATRON_MES = re.compile(r"^20\d{2}-(0[1-9]|1[0-2])$")
 PATRON_FECHA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PRIORIDADES = ("alta", "media", "baja")
 ID_MAXIMO = 2147483647
+MAX_RESULTADOS = 50
 RUTA_TAREA = "/api/tareas/<int(min=1, max=2147483647):id_tarea>"
 SELECCION = (
     "SELECT t.id, t.titulo, t.descripcion, to_char(t.fecha_vencimiento, 'YYYY-MM-DD') AS fecha_vencimiento, "
@@ -82,6 +84,25 @@ def listar_tareas():
     return jsonify(lista)
 
 
+@tareas.route("/api/tareas/buscar", methods=["GET"])
+@login_requerido
+def buscar_tareas():
+    # Busca en título, descripción y materia de las tareas del usuario, sin importar mayúsculas
+    texto = " ".join(request.args.get("q", "").split())
+    if not 2 <= len(texto) <= 100:
+        return jsonify(error="Escribe entre 2 y 100 caracteres para buscar"), 400
+    # Los comodines % y _ se buscan como texto normal
+    patron = "%" + texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    lista = ejecutar(
+        SELECCION + "WHERE t.id_usuario = %s "
+        "AND (t.titulo ILIKE %s OR t.descripcion ILIKE %s OR m.nombre ILIKE %s) "
+        "ORDER BY t.completada, t.fecha_vencimiento, t.id LIMIT %s",
+        (session["id_usuario"], patron, patron, patron, MAX_RESULTADOS),
+        "todos",
+    )
+    return jsonify(lista)
+
+
 @tareas.route("/api/tareas", methods=["POST"])
 @login_requerido
 def crear_tarea():
@@ -135,6 +156,12 @@ def completar_tarea(id_tarea):
 @tareas.route(RUTA_TAREA, methods=["DELETE"])
 @login_requerido
 def eliminar_tarea(id_tarea):
+    # Los adjuntos se borran en cascada en la BD; aquí se borran también sus archivos
+    archivos = ejecutar(
+        "SELECT a.ruta FROM adjuntos a JOIN tareas t ON t.id = a.id_tarea WHERE t.id = %s AND t.id_usuario = %s",
+        (id_tarea, session["id_usuario"]),
+        "todos",
+    )
     eliminada = ejecutar(
         "DELETE FROM tareas WHERE id = %s AND id_usuario = %s RETURNING id",
         (id_tarea, session["id_usuario"]),
@@ -142,4 +169,5 @@ def eliminar_tarea(id_tarea):
     )
     if eliminada is None:
         return jsonify(error="La tarea no existe"), 404
+    borrar_archivos([archivo["ruta"] for archivo in archivos])
     return jsonify(mensaje="Tarea eliminada")

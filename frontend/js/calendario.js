@@ -130,6 +130,7 @@ async function iniciar() {
     document.getElementById("nombreUsuario").textContent = sesion.nombre;
     await cargarMaterias();
     await cargarMes();
+    iniciarRecordatorios();
   } catch (error) {
     mensaje.textContent = error.message;
   }

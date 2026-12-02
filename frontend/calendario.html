@@ -13,10 +13,26 @@
         <h1>Calendario de tareas</h1>
         <div class="usuario">
             <span id="nombreUsuario"></span>
+            <button type="button" id="botonRecordatorios" class="boton-texto">Recordatorios</button>
             <button type="button" id="botonSalir" class="boton-texto">Cerrar sesión</button>
         </div>
     </header>
     <main class="contenedor">
+        <div id="buscador" class="buscador">
+            <form id="formBusqueda" role="search">
+                <div class="fila-materia">
+                    <input type="search" id="campoBusqueda" maxlength="100" autocomplete="off"
+                        placeholder="Buscar tareas por título, descripción o materia" aria-label="Buscar tareas"
+                        aria-controls="seccionResultados">
+                    <button type="submit" class="boton-secundario">Buscar</button>
+                    <button type="button" id="limpiarBusqueda" class="boton-texto" hidden>Limpiar</button>
+                </div>
+            </form>
+            <section id="seccionResultados" class="panel-resultados" hidden>
+                <p id="resumenBusqueda" class="detalle-tarea"></p>
+                <ul id="resultadosBusqueda" class="lista-tareas"></ul>
+            </section>
+        </div>
         <div class="navegacion-mes">
             <button type="button" id="mesAnterior" class="boton-secundario">Anterior</button>
             <h2 id="tituloMes"></h2>
@@ -61,6 +77,16 @@
                     aria-label="Nombre de la nueva materia">
                 <button type="button" id="botonNuevaMateria" class="boton-secundario">Agregar materia</button>
             </div>
+            <section id="seccionAdjuntos" hidden>
+                <h3>Adjuntos</h3>
+                <ul id="listaAdjuntos" class="lista-tareas"></ul>
+                <div class="fila-materia">
+                    <input type="file" id="archivoAdjunto" aria-label="Archivo para adjuntar"
+                        accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+                    <button type="button" id="botonSubirAdjunto" class="boton-secundario">Subir</button>
+                </div>
+            </section>
+            <p id="avisoAdjuntos" class="detalle-tarea">Guarda la tarea para poder adjuntarle archivos e imágenes.</p>
             <p id="mensajeDialogo" class="mensaje" role="alert"></p>
             <div class="acciones">
                 <button type="button" id="cerrarDialogo" class="boton-secundario">Cerrar</button>
@@ -69,8 +95,29 @@
             </div>
         </form>
     </dialog>
+    <dialog id="dialogoRecordatorios">
+        <h2>Recordatorios</h2>
+        <ul id="listaRecordatorios" class="lista-tareas"></ul>
+        <form id="formHora">
+            <label for="horaRecordatorio">Hora de aviso</label>
+            <div class="fila-materia">
+                <input type="time" id="horaRecordatorio" required>
+                <button type="submit" class="boton-secundario">Guardar</button>
+            </div>
+        </form>
+        <p id="estadoNotificaciones" class="detalle-tarea"></p>
+        <p id="mensajeRecordatorios" class="mensaje" role="alert"></p>
+        <div class="acciones">
+            <button type="button" id="activarNotificaciones" class="boton-secundario" hidden>Activar
+                notificaciones</button>
+            <button type="button" id="cerrarRecordatorios">Cerrar</button>
+        </div>
+    </dialog>
     <script src="js/api.js"></script>
+    <script src="js/adjuntos.js"></script>
     <script src="js/tareas.js"></script>
+    <script src="js/recordatorios.js"></script>
+    <script src="js/busqueda.js"></script>
     <script src="js/calendario.js"></script>
 </body>
 

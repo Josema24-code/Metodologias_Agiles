@@ -5,6 +5,9 @@ from flask import Flask, jsonify, request, session
 from config import SECRET_KEY
 from routes.auth import auth
 from routes.tareas import tareas
+from routes.materias import materias
+from routes.recordatorios import recordatorios
+from routes.adjuntos import adjuntos
 
 app = Flask(__name__, static_folder="../frontend", static_url_path="")
 app.config.update(
@@ -13,10 +16,13 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("PRODUCCION") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
-    MAX_CONTENT_LENGTH=1024 * 1024,
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024,
 )
 app.register_blueprint(auth)
 app.register_blueprint(tareas)
+app.register_blueprint(materias)
+app.register_blueprint(recordatorios)
+app.register_blueprint(adjuntos)
 RUTAS_SIN_CSRF = ("/api/login", "/api/registro")
 
 
@@ -40,6 +46,11 @@ def agregar_cabeceras(respuesta):
     if request.path.startswith("/api/"):
         respuesta.headers["Cache-Control"] = "no-store"
     return respuesta
+
+
+@app.errorhandler(413)
+def archivo_grande(error):
+    return jsonify(error="El archivo pesa más de 5 MB"), 413
 
 
 @app.errorhandler(500)
