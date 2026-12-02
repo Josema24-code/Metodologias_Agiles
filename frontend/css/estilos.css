@@ -1,15 +1,30 @@
 :root {
-  --fondo: #f5f6f8;
+  /* Paleta principal: verde */
+  --verde-900: #0f3d2a;
+  --verde-800: #14532d;
+  --verde-700: #166534;
+  --verde-600: #15803d;
+  --verde-500: #22a05a;
+  --verde-300: #86d9a6;
+  --verde-200: #c6efd5;
+  --verde-100: #e4f7eb;
+  --verde-50: #f2fbf5;
+
+  --fondo: #eef6f1;
   --papel: #ffffff;
-  --texto: #1c2733;
-  --texto-suave: #5b6876;
-  --borde: #d6dce4;
-  --acento: #2a5db0;
-  --acento-fuerte: #1f4a91;
-  --hoy: #fff1c2;
+  --texto: #142a1f;
+  --texto-suave: #557062;
+  --borde: #cfe3d6;
+  --acento: var(--verde-600);
+  --acento-fuerte: var(--verde-700);
+  --hoy: var(--verde-100);
   --error: #b3261e;
-  --prioridad-alta: #b3261e;
-  --prioridad-baja: #3f7a4f;
+  --prioridad-alta: #c2410c;
+  --prioridad-media: var(--verde-600);
+  --prioridad-baja: #5f8f74;
+  --sombra: 0 1px 2px rgba(15, 61, 42, 0.06), 0 4px 14px rgba(15, 61, 42, 0.07);
+  --sombra-fuerte: 0 12px 32px rgba(15, 61, 42, 0.18);
+  --radio: 10px;
 }
 * {
   box-sizing: border-box;
@@ -19,7 +34,11 @@
 }
 body {
   margin: 0;
-  background: var(--fondo);
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 0% 0%, var(--verde-100) 0, transparent 40%),
+    radial-gradient(circle at 100% 100%, var(--verde-100) 0, transparent 35%),
+    var(--fondo);
   color: var(--texto);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
@@ -27,7 +46,7 @@ body {
 h1,
 h2 {
   margin: 0;
-  font-weight: 600;
+  font-weight: 650;
 }
 button,
 input,
@@ -36,25 +55,31 @@ textarea {
 }
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--acento);
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--verde-300);
   outline-offset: 2px;
 }
 button {
   background: var(--acento);
   color: #fff;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 0.5rem 1rem;
   cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s, border-color 0.15s;
 }
 button:hover {
   background: var(--acento-fuerte);
 }
+button:active {
+  transform: translateY(1px);
+}
 .boton-peligro {
   background: var(--papel);
   color: var(--error);
-  border: 1px solid var(--borde);
+  border: 1px solid #f0c9c6;
 }
 .boton-peligro:hover {
   background: #fdeceb;
@@ -65,17 +90,19 @@ button:hover {
 }
 .boton-secundario {
   background: var(--papel);
-  color: var(--acento);
+  color: var(--verde-700);
   border: 1px solid var(--borde);
 }
 .boton-secundario:hover {
-  background: var(--fondo);
+  background: var(--verde-50);
+  border-color: var(--verde-300);
 }
 .boton-texto {
   background: none;
   color: var(--acento);
   padding: 0;
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .boton-texto:hover {
   background: none;
@@ -88,34 +115,46 @@ label {
   font-size: 0.95rem;
 }
 input,
-textarea {
-  display: block;
-  width: 100%;
-  margin-top: 0.25rem;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--borde);
-  border-radius: 6px;
-  color: var(--texto);
-  background: var(--papel);
-}
-textarea {
-  resize: vertical;
-}
+textarea,
 select {
   display: block;
   width: 100%;
   margin-top: 0.25rem;
   padding: 0.5rem 0.6rem;
   border: 1px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--texto);
   background: var(--papel);
   font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--verde-500);
+  box-shadow: 0 0 0 3px var(--verde-100);
+  outline: none;
+}
+textarea {
+  resize: vertical;
 }
 input[type="checkbox"] {
   display: inline-block;
   width: auto;
   margin: 0.3rem 0 0;
+  accent-color: var(--acento);
+}
+input[type="file"] {
+  padding: 0.35rem;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.6rem;
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--verde-100);
+  color: var(--verde-800);
+  cursor: pointer;
 }
 .mensaje {
   min-height: 1.5rem;
@@ -123,23 +162,28 @@ input[type="checkbox"] {
   color: var(--error);
   font-size: 0.95rem;
 }
+
+/* ---------- Acceso ---------- */
 .pagina-acceso {
   display: grid;
   place-items: center;
   min-height: 100vh;
   padding: 1rem;
+  background: #f5f6f8;
 }
 .caja-acceso {
   width: 100%;
   max-width: 380px;
   background: var(--papel);
-  border: 1px solid var(--borde);
-  border-radius: 10px;
+  border: 1px solid #d6dce4;
+  border-radius: 14px;
   padding: 2rem;
+  box-shadow: 0 4px 16px rgba(28, 39, 51, 0.08);
 }
 .caja-acceso h1 {
   font-size: 1.5rem;
   margin-bottom: 1.25rem;
+  color: #1c2733;
 }
 .caja-acceso h2 {
   font-size: 1.1rem;
@@ -154,24 +198,44 @@ input[type="checkbox"] {
   color: var(--texto-suave);
   font-size: 0.95rem;
 }
+
+/* ---------- Barra superior ---------- */
 .barra {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1.5rem;
-  background: var(--papel);
-  border-bottom: 1px solid var(--borde);
+  background: linear-gradient(90deg, var(--verde-800), var(--verde-600));
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(15, 61, 42, 0.25);
 }
 .barra h1 {
   font-size: 1.25rem;
+  letter-spacing: 0.01em;
 }
 .usuario {
   display: flex;
   align-items: center;
   gap: 1rem;
-  color: var(--texto-suave);
+  color: var(--verde-100);
 }
+.barra .boton-texto {
+  color: #fff;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.barra .boton-texto:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* ---------- Calendario ---------- */
 .contenedor {
   max-width: 1000px;
   margin: 0 auto;
@@ -182,55 +246,111 @@ input[type="checkbox"] {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
 }
 .navegacion-mes h2 {
   font-size: 1.4rem;
+  color: var(--verde-800);
+}
+.navegacion-mes .boton-secundario {
+  border-radius: 999px;
+}
+#mesAnterior::before {
+  content: "‹ ";
+}
+#mesSiguiente::after {
+  content: " ›";
 }
 .dias-semana,
 .cuadricula {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
+}
+.dias-semana {
+  margin-bottom: 6px;
+  padding: 0.35rem 0;
+  background: var(--verde-700);
+  border-radius: 8px;
 }
 .dias-semana span {
-  padding: 0.25rem;
+  padding: 0.15rem;
   text-align: center;
-  color: var(--texto-suave);
-  font-size: 0.9rem;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 .dia {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 2px;
-  min-height: 96px;
+  gap: 3px;
+  min-height: 100px;
   padding: 0.4rem;
   background: var(--papel);
   color: var(--texto);
   border: 1px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 8px;
   text-align: left;
+  font-weight: 400;
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 61, 42, 0.05);
 }
-.dia:hover {
-  background: #eef3fb;
+/* Domingos y sábados (la cuadrícula siempre empieza en domingo) */
+.cuadricula > .dia:nth-child(7n + 1),
+.cuadricula > .dia:nth-child(7n) {
+  background: var(--verde-50);
 }
-.dia.hoy {
+.dia:hover,
+.cuadricula > .dia:nth-child(7n + 1):hover,
+.cuadricula > .dia:nth-child(7n):hover {
+  background: var(--verde-50);
+  border-color: var(--verde-500);
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.15);
+}
+.dia.hoy,
+.cuadricula > .dia.hoy:nth-child(n) {
   background: var(--hoy);
+  border: 2px solid var(--verde-500);
+}
+.dia.hoy .numero-dia {
+  display: inline-grid;
+  place-items: center;
+  align-self: flex-start;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 0.3rem;
+  background: var(--verde-600);
+  color: #fff;
+  border-radius: 999px;
 }
 .dia-vacio {
-  min-height: 96px;
+  min-height: 100px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 6px,
+    rgba(21, 128, 61, 0.05) 6px 12px
+  );
 }
 .numero-dia {
-  font-weight: 600;
+  font-weight: 650;
   font-size: 0.95rem;
+  color: var(--verde-900);
 }
 .etiqueta-tarea {
   display: block;
   padding: 1px 6px;
-  background: var(--acento);
+  background: var(--prioridad-media);
   color: #fff;
   border-radius: 4px;
+  border-left: 3px solid rgba(0, 0, 0, 0.2);
   font-size: 0.78rem;
   white-space: nowrap;
   overflow: hidden;
@@ -240,34 +360,47 @@ input[type="checkbox"] {
   background: var(--prioridad-alta);
 }
 .etiqueta-tarea.prioridad-baja {
-  background: var(--prioridad-baja);
+  background: var(--verde-200);
+  color: var(--verde-900);
+  border-left-color: var(--prioridad-baja);
 }
 .etiqueta-tarea.completada {
   text-decoration: line-through;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 .mas-tareas {
   font-size: 0.75rem;
-  color: var(--texto-suave);
+  font-weight: 600;
+  color: var(--verde-700);
 }
+
+/* ---------- Diálogos ---------- */
 dialog {
   width: min(92vw, 520px);
   max-height: 90vh;
-  padding: 1.5rem;
-  border: 1px solid var(--borde);
-  border-radius: 10px;
+  padding: 0 1.5rem 1.5rem;
+  border: 0;
+  border-top: 6px solid var(--verde-500);
+  border-radius: 14px;
   color: var(--texto);
+  box-shadow: var(--sombra-fuerte);
 }
 dialog::backdrop {
-  background: rgba(28, 39, 51, 0.45);
+  background: rgba(15, 61, 42, 0.45);
+  backdrop-filter: blur(2px);
 }
-dialog h2 {
+dialog > h2 {
+  margin: 0 -1.5rem 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--verde-50);
+  border-bottom: 1px solid var(--borde);
   font-size: 1.15rem;
-  margin-bottom: 0.75rem;
+  color: var(--verde-800);
 }
 dialog h3 {
   margin: 0 0 0.75rem;
   font-size: 1rem;
+  color: var(--verde-700);
 }
 .lista-tareas {
   margin: 0 0 1.25rem;
@@ -277,8 +410,11 @@ dialog h3 {
   overflow-y: auto;
 }
 .lista-tareas li {
-  padding: 0.5rem 0;
+  padding: 0.55rem 0.25rem;
   border-bottom: 1px solid var(--borde);
+}
+.lista-tareas li:hover {
+  background: var(--verde-50);
 }
 .tarea-lista {
   display: flex;
@@ -313,11 +449,15 @@ dialog h3 {
   color: var(--texto-suave);
   border-bottom: 0;
 }
+.lista-tareas .sin-tareas:hover {
+  background: none;
+}
 .acciones {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 .fila-campos {
   display: grid;
@@ -335,9 +475,26 @@ dialog h3 {
 .fila-materia button {
   white-space: nowrap;
 }
+#seccionAdjuntos {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: var(--verde-50);
+  border: 1px dashed var(--verde-300);
+  border-radius: 8px;
+}
+
+/* ---------- Búsqueda ---------- */
 .buscador {
   position: relative;
   margin-bottom: 1rem;
+}
+.buscador input[type="search"] {
+  border-radius: 999px;
+  padding-left: 1rem;
+  box-shadow: var(--sombra);
+}
+.buscador button {
+  border-radius: 999px;
 }
 .panel-resultados {
   position: absolute;
@@ -350,20 +507,38 @@ dialog h3 {
   padding: 0.5rem 1rem;
   background: var(--papel);
   border: 1px solid var(--borde);
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(28, 39, 51, 0.15);
+  border-top: 4px solid var(--verde-500);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-fuerte);
 }
 .panel-resultados .lista-tareas {
   max-height: none;
   margin: 0;
 }
+
 @media (max-width: 640px) {
   .barra {
+    flex-wrap: wrap;
     padding: 0.75rem 1rem;
+  }
+  .usuario {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .dias-semana,
+  .cuadricula {
+    gap: 3px;
+  }
+  .dias-semana span {
+    font-size: 0.7rem;
+    letter-spacing: 0;
   }
   .dia,
   .dia-vacio {
     min-height: 64px;
+  }
+  .dia {
+    padding: 0.25rem;
   }
   .etiqueta-tarea {
     font-size: 0.65rem;
@@ -371,5 +546,9 @@ dialog h3 {
   }
   .numero-dia {
     font-size: 0.85rem;
+  }
+  .dia.hoy .numero-dia {
+    min-width: 1.4rem;
+    height: 1.4rem;
   }
 }

@@ -12,7 +12,6 @@ const campoPrioridad = document.getElementById("tareaPrioridad");
 const campoMateria = document.getElementById("tareaMateria");
 const campoNuevaMateria = document.getElementById("nuevaMateria");
 const mensajeDialogo = document.getElementById("mensajeDialogo");
-const botonCancelarEdicion = document.getElementById("cancelarEdicion");
 const botonGuardar = document.getElementById("botonGuardar");
 let fechaAbierta = "";
 let idTareaEditando = null;
@@ -50,8 +49,7 @@ function limpiarFormulario() {
   campoMateria.value = "";
   tituloFormulario.textContent = "Nueva tarea";
   botonGuardar.textContent = "Guardar tarea";
-  botonCancelarEdicion.hidden = true;
-  ocultarAdjuntos();
+  prepararAdjuntosNuevos();
 }
 
 function editarTarea(tarea) {
@@ -64,7 +62,6 @@ function editarTarea(tarea) {
   campoMateria.value = tarea.id_materia == null ? "" : String(tarea.id_materia);
   tituloFormulario.textContent = "Editar tarea";
   botonGuardar.textContent = "Guardar cambios";
-  botonCancelarEdicion.hidden = false;
   mensajeDialogo.textContent = "";
   mostrarAdjuntos(tarea.id);
   campoTitulo.focus();
@@ -190,12 +187,14 @@ formTarea.addEventListener("submit", async (evento) => {
   });
   botonGuardar.disabled = false;
   if (!ok) return;
-  if (esNueva) {
-    // La tarea nueva queda abierta para poder adjuntarle archivos
-    editarTarea(guardada);
-    mensajeDialogo.textContent = "Tarea guardada. Ya puedes adjuntar archivos.";
-  } else {
-    limpiarFormulario();
+  // Sube los archivos pendientes (tarea nueva) o elegidos sin pulsar "Subir" (edición)
+  botonGuardar.disabled = true;
+  const errores = await subirPendientes(guardada.id);
+  botonGuardar.disabled = false;
+  limpiarFormulario();
+  if (errores.length) {
+    mensajeDialogo.textContent =
+      "Tarea guardada, pero algunos archivos no se subieron: " + errores.join(" · ");
   }
 });
 
@@ -225,11 +224,6 @@ campoNuevaMateria.addEventListener("keydown", (evento) => {
     evento.preventDefault();
     document.getElementById("botonNuevaMateria").click();
   }
-});
-
-botonCancelarEdicion.addEventListener("click", () => {
-  limpiarFormulario();
-  mensajeDialogo.textContent = "";
 });
 
 document

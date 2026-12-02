@@ -77,20 +77,19 @@
                     aria-label="Nombre de la nueva materia">
                 <button type="button" id="botonNuevaMateria" class="boton-secundario">Agregar materia</button>
             </div>
-            <section id="seccionAdjuntos" hidden>
+            <section id="seccionAdjuntos">
                 <h3>Adjuntos</h3>
                 <ul id="listaAdjuntos" class="lista-tareas"></ul>
                 <div class="fila-materia">
-                    <input type="file" id="archivoAdjunto" aria-label="Archivo para adjuntar"
+                    <input type="file" id="archivoAdjunto" aria-label="Archivos para adjuntar" multiple
                         accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
-                    <button type="button" id="botonSubirAdjunto" class="boton-secundario">Subir</button>
+                    <button type="button" id="botonSubirAdjunto" class="boton-secundario">Agregar</button>
                 </div>
+                <p id="avisoAdjuntos" class="detalle-tarea">Máximo 5 MB por archivo.</p>
             </section>
-            <p id="avisoAdjuntos" class="detalle-tarea">Guarda la tarea para poder adjuntarle archivos e imágenes.</p>
             <p id="mensajeDialogo" class="mensaje" role="alert"></p>
             <div class="acciones">
                 <button type="button" id="cerrarDialogo" class="boton-secundario">Cerrar</button>
-                <button type="button" id="cancelarEdicion" class="boton-secundario" hidden>Cancelar edición</button>
                 <button type="submit" id="botonGuardar">Guardar tarea</button>
             </div>
         </form>
